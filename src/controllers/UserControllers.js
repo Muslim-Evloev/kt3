@@ -1,0 +1,100 @@
+import User from "../models/User.js";
+
+
+class UserController {
+  async register(req, res) {
+    try {
+      const { firstName, lastName, email, password } = req.body;
+      const user = await User.findOne({ email });
+      if (user) {
+        return res
+          .status(400)
+          .json({ message: "Пользователь с такой почтой уже существует" });
+      }
+
+      const hash = await passwordService.hashPassword(password);
+
+      const newUser = await User.create({
+        firstName,
+        lastName,
+        email,
+        password: hash,
+      });
+      res.status(200).json(newUser);
+    } catch (err) {
+      res.status(500).json("Ошибка при регистрации: " + err);
+    }
+  }
+
+  async login(req, res) {
+    try {
+      const { email, password } = req.body;
+
+      if (!email || !password) {
+        return res
+          .status(400)
+          .json({ message: "Email и пароль обязательны для заполнения" });
+      }
+      const user = await User.findOne({ email }).select("+password");
+      if (!user) {
+        return res.status(400).json({ message: "Неверные данные" });
+      }
+
+      const isPassword = await passwordService.comparePassword(password, user.password);
+      if (!isPassword) {
+        return res.status(400).json({ message: "Неверные данные" });
+      }
+
+      const token = tokenService.generateToken(user._id);
+
+      return res.status(200).json({
+        token,
+        user: {
+          id: user._id,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          email: user.email,
+          avatar: user.avatar,
+          role: user.role
+        }
+      });
+    } catch (err) {
+      return res.status(500).json({ message: "Ошибка при авторизации" });
+    }
+  }
+
+  async getMe(req, res) {
+    const { _id, firstName, lastName, email, avatar, role } = req.user;
+    res.json({ id: _id, firstName, lastName, email, avatar, role });
+  }
+
+  async changeMe(req, res) {
+    try {
+      const { _id } = req.user;
+      const { firstName, lastName, email, avatar } = req.body;
+
+      const updatedUser = await User.findByIdAndUpdate(
+        _id,
+        { firstName, lastName, email, avatar },
+        { new: true, runValidators: true }
+      );
+
+      if (!updatedUser) {
+        return res.status(404).json({ message: "Пользователь не найден" });
+      }
+
+      res.json({
+        id: updatedUser._id,
+        firstName: updatedUser.firstName,
+        lastName: updatedUser.lastName,
+        email: updatedUser.email,
+        avatar: updatedUser.avatar,
+        role: updatedUser.role,
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Ошибка при обновлении профиля", error: error.message });
+    }
+  }
+}
+
+export default new UserController();
