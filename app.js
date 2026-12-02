@@ -18,9 +18,9 @@ app.use(express.json());
 app.use(fileUpload({}));
 app.use('/uploads', express.static(path.resolve(__dirname, "uploads")));
 
-app.use("/api/auth", authRoutes);
-app.use("/api/profile", profileRoutes);
-app.use("/api/bikes", bikeRoutes);
+app.use('/api', authRoutes);
+app.use("/api", profileRoutes);
+app.use("/api", bikeRoutes);
 
 app.listen(PORT, () => {
     console.log("Сервер успешно запущен на порту: " + PORT);

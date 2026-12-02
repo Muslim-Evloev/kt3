@@ -4,7 +4,7 @@ import auth from "../middleware/auth.js";
 
 const router = Router();
 
-router.get("/", auth.authUser, UserController.getMe);
-router.patch("/", auth.authUser, UserController.changeMe);
+router.get("/profile", auth.authUser, UserController.getMe);
+router.patch("/profile", auth.authUser, UserController.changeMe);
 
 export default router;

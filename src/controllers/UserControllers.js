@@ -1,5 +1,6 @@
 import User from "../models/User.js";
-
+import passwordService from "../services/passwordService.js";
+import tokenService from "../services/tokenService.js";  
 
 class UserController {
   async register(req, res) {
@@ -54,7 +55,6 @@ class UserController {
           firstName: user.firstName,
           lastName: user.lastName,
           email: user.email,
-          avatar: user.avatar,
           role: user.role
         }
       });
@@ -64,18 +64,18 @@ class UserController {
   }
 
   async getMe(req, res) {
-    const { _id, firstName, lastName, email, avatar, role } = req.user;
-    res.json({ id: _id, firstName, lastName, email, avatar, role });
+    const { _id, firstName, lastName, email,  role } = req.user;
+    res.json({ id: _id, firstName, lastName, email, role });
   }
 
   async changeMe(req, res) {
     try {
       const { _id } = req.user;
-      const { firstName, lastName, email, avatar } = req.body;
+      const { firstName, lastName, email,  } = req.body;
 
       const updatedUser = await User.findByIdAndUpdate(
         _id,
-        { firstName, lastName, email, avatar },
+        { firstName, lastName, email,  },
         { new: true, runValidators: true }
       );
 
@@ -88,7 +88,6 @@ class UserController {
         firstName: updatedUser.firstName,
         lastName: updatedUser.lastName,
         email: updatedUser.email,
-        avatar: updatedUser.avatar,
         role: updatedUser.role,
       });
     } catch (error) {
